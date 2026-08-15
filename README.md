@@ -1,64 +1,85 @@
-# lesstoken — AI Agent Token 节省工具包
+# LessToken
 
-> 在保证相同工作质量的前提下，最大化降低每次 Agent 交互的 token 消耗
+> AI Agent Token 节省工具包：用输入、上下文、工具、输出和会话管理减少重复消耗。/ A practical toolkit for reducing AI-agent token usage through input, context, tools, output, and session management.
 
-## 文件说明
+仓库：<https://github.com/Venestiteration/LessToken>
 
-| 文件 | 说明 | 适用对象 |
-|---|---|---|
-| [01-核心指南.md](01-核心指南.md) | Token 消耗全景分析 + 五大优化维度 + 场景速查表 | 所有人 |
-| [02-系统提示词效率.md](02-系统提示词效率.md) | 系统提示词精简原则、结构模板、token 预算建议 | Agent 配置者 |
-| [03-工作流与记忆策略.md](03-工作流与记忆策略.md) | 跨会话信息持久化、context.md 模板、会话切换流程 | 所有人 |
-| [templates.md](templates.md) | 30+ 个低 Token 提示词模板，可直接复制使用 | 所有人 |
-| [audit.py](audit.py) | 自动化 Token 审计脚本，分析文件/目录的预估 token 消耗 | 开发者 |
+## 中文说明
 
-## 快速开始
+### 项目简介
 
-### 1. 阅读核心指南
+这是一个“文档 + 审计脚本”的轻量工具包，不依赖外部 API。文档把 Token 优化拆为五个可执行维度：精准输入、控制上下文、工具最小化、输出约束和会话管理；模板覆盖代码、文档、分析、探索和 Debug 任务。
+
+### 主要内容
+
+- `01-核心指南`：拆解系统提示、用户消息、工具输出和回复的成本来源。
+- `02-系统提示词效率`：去重、符号化、按需加载和约 1500 token 预算建议。
+- `03-工作流与记忆策略`：`.workbuddy/memory/MEMORY.md`、日记、项目上下文和任务归档。
+- `templates.md`：常见任务的可复用提示模板。
+- `audit.py`：扫描单文件或目录，估算 token、分类语言/代码、给出成本级别和建议，可输出 JSON。
+
+### 快速开始
+
 ```bash
-# 从 01-核心指南.md 开始，了解 token 花在哪里、怎么省
+python audit.py
+python audit.py --path ./project
+python audit.py --file README.md
+python audit.py --path ./project --json
+python audit.py --path ./project --report
 ```
 
-### 2. 安装 Skill（自动生效）
-Skill 已安装到 `~/.workbuddy/skills/lesstoken/`，Agent 会自动遵循 token 预算管理规则。
+`--report` 目前把报告打印到终端，并不写入独立文件。脚本会跳过 `.git`、`node_modules`、`__pycache__`、`venv`、`dist`、`build` 等目录和常见二进制扩展。
 
-### 3. 使用审计脚本
+### 边界说明
+
+- 审计使用字符、行数和代码启发式估算，不是 tokenizer 结果，也没有基准实验；中文/英文/代码系数只能作相对比较。
+- 扫描目录前请确认其中没有不应读取的密钥、个人文档或生产配置。
+- README 中提到的已安装 Skill 不等于仓库内包含 `SKILL.md`；当前仓库没有该文件。
+- “节省比例”等经验数字不应直接当作普适承诺。
+
+### STAR 项目介绍
+
+- **问题背景**：Agent 交互中系统提示、上下文和工具输出反复占用 Token，成本不易定位。
+- **任务目标**：把节省 Token 拆成可操作规则，并提供低依赖的项目审计入口。
+- **关键行动**：建立五维指南、跨会话记忆模板和标准任务模板，编写可输出 JSON 的目录审计脚本。
+- **结果沉淀**：用户可得到文件级 token/成本/语言分布与建议；估算结果仍需真实 tokenizer 校准。
+
+## English
+
+### Overview
+
+LessToken is a documentation-and-script toolkit with no external API dependency. It decomposes token efficiency into precise input, controlled context, minimal tools, constrained output, and session management, then provides reusable task templates and a Python audit script.
+
+### Contents
+
+- Core guidance on system prompts, user messages, tool output, and response cost.
+- Prompt-efficiency advice on deduplication, symbols, on-demand loading, and a roughly 1,500-token budget.
+- Workflow and memory templates for `.workbuddy` project and cross-session context.
+- `audit.py` for heuristic token estimates, language/code classification, cost levels, top files, and JSON output.
+
+### Quick start
+
 ```bash
-# 审计当前目录
-python lesstoken/audit.py
-
-# 审计指定项目
-python lesstoken/audit.py --path ./my-project
-
-# 审计单个文件
-python lesstoken/audit.py --file main.py
-
-# 生成完整优化报告
-python lesstoken/audit.py --path ./my-project --report
+python audit.py
+python audit.py --path ./project
+python audit.py --file README.md
+python audit.py --path ./project --json
+python audit.py --path ./project --report
 ```
 
-### 4. 使用提示词模板
-打开 `templates.md`，按场景找到对应模板，填入变量后发送。
+`--report` prints a report; it does not create a report file. The scanner skips common build, cache, hidden, and binary paths, but users should still exclude secrets and private documents explicitly.
 
-## 核心原则（5 条）
+### Boundaries
 
-1. **精准输入**：去掉客套词和废话，结构化替代自然语言
-2. **控制上下文**：用搜索定位代替全文读取，小文件代替大文件
-3. **工具最小化**：优先低成本工具，探索类任务用 Task 子代理
-4. **输出约束**：指定格式和长度，不生成冗余解释
-5. **会话管理**：相关任务合并，无关任务分会话，信息持久化
+The estimator is heuristic rather than tokenizer-based and has no benchmark validation. Claims about savings are experience-based guidance, not guarantees. The repository does not contain the `SKILL.md` mentioned by the older README wording.
 
-## 预期效果
+### STAR summary
 
-| 场景 | 节省比例 |
-|---|---|
-| 简单问答 | ~60% |
-| 代码修改 | ~56% |
-| 项目探索 | ~68% |
-| 文档撰写 | ~53% |
-| Debug 排查 | ~63% |
-| **综合平均** | **~55-65%** |
+- **Situation**: Repeated prompts, context, and tool output inflate agent interactions.
+- **Task**: Turn token reduction into actionable rules and a low-dependency audit.
+- **Action**: Created five operating dimensions, memory/workflow templates, task templates, and a JSON-capable scanner.
+- **Result**: Users receive file-level token, cost, language, and recommendation signals, with heuristic accuracy clearly bounded.
 
-## 维护
+## License
 
-本文档库应随实践持续更新。发现新的优化技巧或模板时，直接编辑对应文件。
+No license file was found in the repository. Add one before redistribution.
