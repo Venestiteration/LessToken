@@ -20,6 +20,8 @@
 
 ### 快速开始
 
+要求：Python 3.9+，仅使用标准库，不需要 API Key 或网络服务。
+
 ```bash
 python audit.py
 python audit.py --path ./project
@@ -30,12 +32,14 @@ python audit.py --path ./project --report
 
 `--report` 目前把报告打印到终端，并不写入独立文件。脚本会跳过 `.git`、`node_modules`、`__pycache__`、`venv`、`dist`、`build` 等目录和常见二进制扩展。
 
+`--json` 同样写到标准输出；报告字段包含扫描文件、字节/行数、估算 token、语言分布、成本级别和建议。需要保存时请由调用方重定向到目标文件，并先确认输出中的本地路径可以公开。
+
 ### 边界说明
 
 - 审计使用字符、行数和代码启发式估算，不是 tokenizer 结果，也没有基准实验；中文/英文/代码系数只能作相对比较。
-- 扫描目录前请确认其中没有不应读取的密钥、个人文档或生产配置。
-- README 中提到的已安装 Skill 不等于仓库内包含 `SKILL.md`；当前仓库没有该文件。
-- “节省比例”等经验数字不应直接当作普适承诺。
+- 扫描目录前请确认其中没有不应读取的密钥、个人文档或生产配置；JSON/报告可能包含绝对路径和本机用户名。
+- 这是文档 + 脚本仓库，不等于已安装 Skill；当前仓库没有 `SKILL.md`，需要宿主 Skill 时请单独安装或自行封装。
+- “节省比例”等数字只是未验证的经验示例，不是本项目的 benchmark、SLA 或普适承诺。
 
 ### STAR 项目介绍
 
@@ -71,7 +75,7 @@ python audit.py --path ./project --report
 
 ### Boundaries
 
-The estimator is heuristic rather than tokenizer-based and has no benchmark validation. Claims about savings are experience-based guidance, not guarantees. The repository does not contain the `SKILL.md` mentioned by the older README wording.
+The estimator is heuristic rather than tokenizer-based and has no benchmark validation. Claims about savings are illustrative guidance, not guarantees. JSON and terminal reports may include absolute local paths. This repository contains documentation and a script; it does not include an installed `SKILL.md`.
 
 ### STAR summary
 
